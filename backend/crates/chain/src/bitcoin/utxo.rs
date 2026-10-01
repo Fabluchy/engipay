@@ -12,7 +12,10 @@
 use std::collections::HashMap;
 
 /// A Bitcoin transaction hash (32 bytes, big-endian display order).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+///
+/// Ordered so tracking structures keyed by txid produce stable, comparable
+/// listings; see `reorg::ReorgTracker`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Txid(pub [u8; 32]);
 
 impl Txid {

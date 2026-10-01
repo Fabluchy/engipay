@@ -22,7 +22,12 @@ pub fn is_bitcoin_confirmed(tx_height: u64, current_height: u64) -> bool {
     if tx_height > current_height {
         return false;
     }
-    current_height - tx_height + 1 >= REQUIRED_CONFIRMATIONS
+    // checked_sub cannot fail given the guard above; saturating arithmetic keeps
+    // the count free of any overflow panic if that ever changes.
+    current_height
+        .checked_sub(tx_height)
+        .map_or(0, |behind| behind.saturating_add(1))
+        >= REQUIRED_CONFIRMATIONS
 }
 
 #[cfg(test)]
